@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="840" viewBox="0 0 1400 840">
+  <defs>
+    <style>
+      .title { font: 700 22px Segoe UI, Arial, sans-serif; fill: #111827; }
+      .label { font: 600 14px Segoe UI, Arial, sans-serif; fill: #111827; }
+      .text  { font: 400 13px Segoe UI, Arial, sans-serif; fill: #111827; }
+      .small { font: 400 12px Segoe UI, Arial, sans-serif; fill: #374151; }
+      .box { fill: #ffffff; stroke: #111827; stroke-width: 1.4; rx: 12; }
+      .box2 { fill: #f9fafb; stroke: #111827; stroke-width: 1.2; rx: 12; }
+      .accent { fill: #eef2ff; stroke: #111827; stroke-width: 1.2; rx: 12; }
+      .queue { fill: #ecfeff; stroke: #111827; stroke-width: 1.2; rx: 12; }
+      .db { fill: #fefce8; stroke: #111827; stroke-width: 1.2; rx: 12; }
+      .cache { fill: #f0fdf4; stroke: #111827; stroke-width: 1.2; rx: 12; }
+      .line { stroke: #111827; stroke-width: 1.6; fill: none; }
+      .dash { stroke-dasharray: 6 5; }
+    </style>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0,0 L12,6 L0,12 Z" fill="#111827" />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="840" fill="#ffffff"/>
+
+  <text x="40" y="48" class="title">Scalable Notification System — High-level Architecture</text>
+  <text x="40" y="74" class="small">Channels: In-app (stored), Push (FCM/APNS), Email (SMTP provider). Async, retries, dedup, rate limits, user prefs.</text>
+
+  <!-- Producers -->
+  <rect x="40" y="120" width="270" height="120" class="box"/>
+  <text x="58" y="150" class="label">Event Producers</text>
+  <text x="58" y="176" class="text">• Chat / Orders / Comments</text>
+  <text x="58" y="198" class="text">• Backend services</text>
+  <text x="58" y="220" class="text">• Emit domain events</text>
+
+  <!-- API Gateway -->
+  <rect x="360" y="120" width="240" height="120" class="box2"/>
+  <text x="378" y="150" class="label">API Gateway</text>
+  <text x="378" y="176" class="text">• AuthN/AuthZ</text>
+  <text x="378" y="198" class="text">• Throttling</text>
+  <text x="378" y="220" class="text">• Routing</text>
+
+  <!-- Event Bus -->
+  <rect x="650" y="120" width="270" height="120" class="accent"/>
+  <text x="668" y="150" class="label">Event Bus</text>
+  <text x="668" y="176" class="text">Kafka / Pulsar / PubSub</text>
+  <text x="668" y="198" class="text">Topics per domain</text>
+  <text x="668" y="220" class="text">Durable, scalable</text>
+
+  <!-- Notification Service -->
+  <rect x="970" y="100" width="380" height="160" class="box"/>
+  <text x="988" y="132" class="label">Notification Service</text>
+  <text x="988" y="156" class="text">1) Resolve recipients</text>
+  <text x="988" y="178" class="text">2) Apply user preferences</text>
+  <text x="988" y="200" class="text">3) Deduplicate (idempotency)</text>
+  <text x="988" y="222" class="text">4) Rate limit per user/channel</text>
+  <text x="988" y="244" class="text">5) Fan-out to channel queues</text>
+
+  <!-- Queues row -->
+  <rect x="230" y="340" width="300" height="120" class="queue"/>
+  <text x="248" y="372" class="label">Queue: In-app</text>
+  <text x="248" y="396" class="text">Delivery jobs (store only)</text>
+  <text x="248" y="418" class="text">Retries + DLQ</text>
+
+  <rect x="560" y="340" width="300" height="120" class="queue"/>
+  <text x="578" y="372" class="label">Queue: Push</text>
+  <text x="578" y="396" class="text">FCM/APNS jobs</text>
+  <text x="578" y="418" class="text">Retries + DLQ</text>
+
+  <rect x="890" y="340" width="300" height="120" class="queue"/>
+  <text x="908" y="372" class="label">Queue: Email</text>
+  <text x="908" y="396" class="text">SMTP provider jobs</text>
+  <text x="908" y="418" class="text">Retries + DLQ</text>
+
+  <!-- Workers row -->
+  <rect x="230" y="500" width="300" height="130" class="box2"/>
+  <text x="248" y="532" class="label">Workers: In-app</text>
+  <text x="248" y="556" class="text">• Write to Notifications DB</text>
+  <text x="248" y="578" class="text">• Update unread counters</text>
+  <text x="248" y="600" class="text">• At-least-once consumer</text>
+
+  <rect x="560" y="500" width="300" height="130" class="box2"/>
+  <text x="578" y="532" class="label">Workers: Push</text>
+  <text x="578" y="556" class="text">• Build payload + token</text>
+  <text x="578" y="578" class="text">• Call FCM/APNS</text>
+  <text x="578" y="600" class="text">• Track status</text>
+
+  <rect x="890" y="500" width="300" height="130" class="box2"/>
+  <text x="908" y="532" class="label">Workers: Email</text>
+  <text x="908" y="556" class="text">• Template + localization</text>
+  <text x="908" y="578" class="text">• Call Email provider</text>
+  <text x="908" y="600" class="text">• Bounce/complaints</text>
+
+  <!-- Data stores -->
+  <rect x="40" y="690" width="300" height="120" class="db"/>
+  <text x="58" y="722" class="label">Notifications DB</text>
+  <text x="58" y="746" class="text">NoSQL (Cassandra/Dynamo)</text>
+  <text x="58" y="768" class="text">PK: user_id, SK: created_at</text>
+  <text x="58" y="790" class="text">Store in-app notifications</text>
+
+  <rect x="370" y="690" width="300" height="120" class="db"/>
+  <text x="388" y="722" class="label">User Prefs DB</text>
+  <text x="388" y="746" class="text">SQL/NoSQL</text>
+  <text x="388" y="768" class="text">per user, per type, per channel</text>
+  <text x="388" y="790" class="text">also device tokens, emails</text>
+
+  <rect x="700" y="690" width="300" height="120" class="cache"/>
+  <text x="718" y="722" class="label">Cache + Idempotency</text>
+  <text x="718" y="746" class="text">Redis Cluster</text>
+  <text x="718" y="768" class="text">• dedup keys (TTL)</text>
+  <text x="718" y="790" class="text">• rate-limit buckets</text>
+
+  <rect x="1030" y="690" width="320" height="120" class="box"/>
+  <text x="1048" y="722" class="label">Observability</text>
+  <text x="1048" y="746" class="text">Metrics + logs + traces</text>
+  <text x="1048" y="768" class="text">SLOs, alerts</text>
+  <text x="1048" y="790" class="text">Audit/event replay tools</text>
+
+  <!-- External providers -->
+  <rect x="1230" y="500" width="160" height="130" class="accent"/>
+  <text x="1248" y="532" class="label">Providers</text>
+  <text x="1248" y="558" class="text">FCM / APNS</text>
+  <text x="1248" y="580" class="text">Email API</text>
+
+  <!-- Lines -->
+  <path d="M310 180 L360 180" class="line" marker-end="url(#arrow)"/>
+  <path d="M600 180 L650 180" class="line" marker-end="url(#arrow)"/>
+  <path d="M920 180 L970 180" class="line" marker-end="url(#arrow)"/>
+
+  <!-- Fan-out to queues -->
+  <path d="M1060 260 L380 340" class="line dash" marker-end="url(#arrow)"/>
+  <path d="M1160 260 L710 340" class="line dash" marker-end="url(#arrow)"/>
+  <path d="M1260 260 L1040 340" class="line dash" marker-end="url(#arrow)"/>
+
+  <!-- Queues to workers -->
+  <path d="M380 460 L380 500" class="line" marker-end="url(#arrow)"/>
+  <path d="M710 460 L710 500" class="line" marker-end="url(#arrow)"/>
+  <path d="M1040 460 L1040 500" class="line" marker-end="url(#arrow)"/>
+
+  <!-- Workers to stores/providers -->
+  <path d="M260 630 L190 690" class="line" marker-end="url(#arrow)"/>
+  <path d="M420 630 L520 690" class="line" marker-end="url(#arrow)"/>
+  <path d="M560 630 L800 690" class="line dash" marker-end="url(#arrow)"/>
+
+  <path d="M860 630 L800 690" class="line dash" marker-end="url(#arrow)"/>
+  <path d="M1040 630 L1230 565" class="line" marker-end="url(#arrow)"/>
+  <path d="M1040 630 L1200 565" class="line" marker-end="url(#arrow)"/>
+
+  <!-- Service to cache/prefs -->
+  <path d="M1080 260 L520 690" class="line dash" marker-end="url(#arrow)"/>
+  <path d="M1160 260 L850 690" class="line dash" marker-end="url(#arrow)"/>
+
+  <!-- Legend -->
+  <rect x="40" y="300" width="150" height="160" class="box"/>
+  <text x="58" y="328" class="label">Legend</text>
+  <rect x="58" y="348" width="18" height="18" class="accent"/>
+  <text x="86" y="362" class="small">Stream / bus</text>
+  <rect x="58" y="376" width="18" height="18" class="queue"/>
+  <text x="86" y="390" class="small">Queue</text>
+  <rect x="58" y="404" width="18" height="18" class="db"/>
+  <text x="86" y="418" class="small">Database</text>
+  <rect x="58" y="432" width="18" height="18" class="cache"/>
+  <text x="86" y="446" class="small">Cache</text>
+
+</svg>
